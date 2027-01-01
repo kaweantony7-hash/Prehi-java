@@ -1,0 +1,23 @@
+name: Compilar mod
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o zip
+        run: unzip -o "$(ls Prehi-java*.zip | sort -V | tail -1)" -d mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - run: gradle build --stacktrace
+        working-directory: mod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prehi-java-v13
+          path: mod/build/libs/*.jar
